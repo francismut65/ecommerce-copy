@@ -462,3 +462,13 @@ def process_payment(current_user_id):
 
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5000)
+
+
+# Health check endpoint for deployments
+@app.route('/health', methods=['GET'])
+def health():
+    return jsonify({
+        'status': 'ok',
+        'version': '1.0',
+        'commit': 'c2712ae'
+    }), 200

@@ -1,0 +1,13 @@
+{
+  "name": "luxe-ecommerce",
+  "plugins": [],
+  "services": [
+    {
+      "name": "web",
+      "start": "gunicorn --chdir backend app:app",
+      "runEnv": {
+        "PORT": 5000
+      }
+    }
+  ]
+}
