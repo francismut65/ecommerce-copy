@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  # Backend API
+  backend:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=development
+      - DATABASE_URL=sqlite:///database/store.db
+    volumes:
+      - ./backend:/app/backend
+      - ./database:/app/database
+    command: python backend/app.py
+
+  # Frontend (served by simple HTTP server)
+  frontend:
+    image: python:3.11-slim
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./frontend:/app
+    working_dir: /app
+    command: python -m http.server 8000
+
+  # PostgreSQL (for production-like setup)
+  postgres:
+    image: postgres:15
+    environment:
+      - POSTGRES_USER=luxe
+      - POSTGRES_PASSWORD=luxepass
+      - POSTGRES_DB=luxestore
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Redis (for caching/sessions)
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+volumes:
+  postgres_data:
+  redis_data:
