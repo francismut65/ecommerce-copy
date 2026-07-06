@@ -7,6 +7,7 @@ import datetime
 import hashlib
 import secrets
 from functools import wraps
+from urllib.parse import urlparse
 from dotenv import load_dotenv
 
 try:
@@ -16,7 +17,10 @@ except ImportError:
 
 load_dotenv()
 
-app = Flask(__name__)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+FRONTEND_DIR = os.path.join(os.path.dirname(BASE_DIR), 'frontend')
+
+app = Flask(__name__, static_folder=FRONTEND_DIR, template_folder=FRONTEND_DIR)
 CORS(app)
 
 # Secret key for JWT
@@ -24,12 +28,25 @@ SECRET_KEY = os.getenv('SECRET_KEY') or secrets.token_hex(32)
 app.config['SECRET_KEY'] = SECRET_KEY
 
 DB_TYPE = os.getenv('DB_TYPE', 'sqlite').lower()
-SQLITE_DB = os.getenv('SQLITE_DB', '../database/store.db')
+DATABASE_URL = os.getenv('DATABASE_URL')
+SQLITE_DB = os.getenv('SQLITE_DB', os.path.join(BASE_DIR, '..', 'database', 'store.db'))
 MYSQL_HOST = os.getenv('DB_HOST', '127.0.0.1')
 MYSQL_PORT = int(os.getenv('DB_PORT', 3306))
 MYSQL_USER = os.getenv('DB_USER', 'root')
 MYSQL_PASSWORD = os.getenv('DB_PASSWORD', '')
 MYSQL_DATABASE = os.getenv('DB_NAME', 'luxestore')
+
+if DATABASE_URL:
+    parsed = urlparse(DATABASE_URL)
+    if parsed.scheme.startswith('sqlite'):
+        SQLITE_DB = os.path.join(BASE_DIR, os.path.normpath(parsed.path.lstrip('/')))
+    elif parsed.scheme.startswith('mysql'):
+        DB_TYPE = 'mysql'
+        MYSQL_USER = parsed.username or MYSQL_USER
+        MYSQL_PASSWORD = parsed.password or MYSQL_PASSWORD
+        MYSQL_HOST = parsed.hostname or MYSQL_HOST
+        MYSQL_PORT = parsed.port or MYSQL_PORT
+        MYSQL_DATABASE = parsed.path.lstrip('/') or MYSQL_DATABASE
 
 # JWT Authentication decorator
 def token_required(f):

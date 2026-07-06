@@ -251,8 +251,9 @@
     </div>
     
     <script>
-        const API_URL = 'http://localhost:5000/api';
-        
+            const API_URL = window.location.protocol === 'file:'
+                ? 'http://localhost:5000/api'
+                : `${window.location.origin}/api`;
         // This is a demo admin panel - in production, add proper authentication
         console.warn('⚠ Add authentication before deploying admin panel to production!');
         

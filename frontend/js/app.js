@@ -1,5 +1,7 @@
 // API Configuration
-const API_URL = 'http://localhost:5000/api';
+const API_URL = window.location.protocol === 'file:'
+    ? 'http://localhost:5000/api'
+    : `${window.location.origin}/api`;
 
 // State Management
 let state = {

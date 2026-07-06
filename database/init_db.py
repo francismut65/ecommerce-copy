@@ -9,8 +9,9 @@ except ImportError:
 
 load_dotenv()
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_TYPE = os.getenv('DB_TYPE', 'sqlite').lower()
-SQLITE_DB = os.getenv('SQLITE_DB', 'store.db')
+SQLITE_DB = os.getenv('SQLITE_DB', os.path.join(BASE_DIR, 'store.db'))
 MYSQL_HOST = os.getenv('DB_HOST', '127.0.0.1')
 MYSQL_PORT = int(os.getenv('DB_PORT', 3306))
 MYSQL_USER = os.getenv('DB_USER', 'root')
